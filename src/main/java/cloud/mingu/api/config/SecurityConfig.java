@@ -30,6 +30,9 @@ public class SecurityConfig {
 			"/projects", "/notes", "/note-categories", "/profile", "/guestbook", "/actuator/health"
 	};
 
+	// SWAGGER_ENABLED가 true일 때만 화면이 있다. 꺼져 있으면 404다.
+	private static final String[] SWAGGER = { "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**" };
+
 	private static final String LOGIN = "/admin/login";
 
 	// 여기서 난 401과 403은 Controller에 닿지 않으므로 ApiExceptionHandler로 직접 넘긴다.
@@ -44,6 +47,7 @@ public class SecurityConfig {
 			.authorizeHttpRequests(auth -> auth
 				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 				.requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
+				.requestMatchers(HttpMethod.GET, SWAGGER).permitAll()
 				.requestMatchers(HttpMethod.GET, "/admin/csrf").permitAll()
 				.requestMatchers(HttpMethod.POST, LOGIN).permitAll()
 				.anyRequest().authenticated())

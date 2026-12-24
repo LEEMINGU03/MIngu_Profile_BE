@@ -95,6 +95,12 @@ class CommonApiTests {
 	}
 
 	@Test
+	void Swagger를_켜지_않으면_API_목록이_없다() throws Exception {
+		mvc.perform(get("/v3/api-docs")).andExpect(status().isNotFound());
+		mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isNotFound());
+	}
+
+	@Test
 	void 로그인했어도_CSRF_토큰이_없으면_403이다() throws Exception {
 		mvc.perform(post("/test/input").with(user("admin")))
 			.andExpect(status().isForbidden())
