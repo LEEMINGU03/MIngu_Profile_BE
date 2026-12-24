@@ -1,4 +1,4 @@
-package cloud.mingu.api.project;
+package cloud.mingu.api.project.dto;
 
 import java.util.List;
 
@@ -6,15 +6,17 @@ import org.springframework.util.StringUtils;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import cloud.mingu.api.project.entity.ProjectContent;
+
 /** 공개 API의 프로젝트. DB와 이름이 다른 항목(progress → status, description → desc)을 여기서 바꾼다. */
-record ProjectResponse(String id, String name, String status, String desc, List<List<String>> rows, List<Card> cards,
+public record ProjectResponse(String id, String name, String status, String desc, List<List<String>> rows, List<Card> cards,
 		@JsonInclude(JsonInclude.Include.NON_EMPTY) String body) {
 
 	@JsonInclude(JsonInclude.Include.NON_EMPTY)
-	record Card(String imageUrl, String label, String color) {
+	public record Card(String imageUrl, String label, String color) {
 	}
 
-	static ProjectResponse from(ProjectContent content) {
+	public static ProjectResponse from(ProjectContent content) {
 		return new ProjectResponse(
 				content.getProject().getId().toString(),
 				content.getName(),

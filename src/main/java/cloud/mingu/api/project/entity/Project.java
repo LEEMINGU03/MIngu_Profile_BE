@@ -1,4 +1,4 @@
-package cloud.mingu.api.project;
+package cloud.mingu.api.project.entity;
 
 import java.time.Instant;
 
