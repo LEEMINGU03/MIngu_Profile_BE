@@ -39,6 +39,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		return withInstance(ErrorCode.CSRF_INVALID.toProblem(HttpStatus.FORBIDDEN), request);
 	}
 
+	@ExceptionHandler(ApiException.class)
+	ResponseEntity<Object> handleApi(ApiException ex, WebRequest request) {
+		return handleExceptionInternal(ex, null, ex.getHeaders(), ex.getStatus(), request);
+	}
+
 	@ExceptionHandler(Exception.class)
 	ResponseEntity<Object> handleUnexpected(Exception ex, WebRequest request) {
 		return handleExceptionInternal(ex, null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
@@ -69,7 +74,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 			problem.setProperty("errors", errors);
 			return problem;
 		}
-		return ErrorCode.from(status).toProblem(status);
+		ErrorCode code = ex instanceof ApiException api ? api.getCode() : ErrorCode.from(status);
+		return code.toProblem(status);
 	}
 
 }

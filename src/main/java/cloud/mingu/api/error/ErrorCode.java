@@ -14,8 +14,10 @@ public enum ErrorCode {
 	VALIDATION_FAILED("입력한 내용을 확인해 주세요."),
 	BAD_REQUEST("요청 형식이 올바르지 않습니다."),
 	UNAUTHORIZED("로그인이 필요합니다."),
+	LOGIN_FAILED("아이디 또는 비밀번호가 맞지 않습니다."),
 	CSRF_INVALID("CSRF 토큰이 없거나 올바르지 않습니다."),
 	NOT_FOUND("찾을 수 없습니다."),
+	TOO_MANY_REQUESTS("잠시 후 다시 시도해 주세요."),
 	INTERNAL_ERROR("서버에 문제가 생겼습니다.");
 
 	private final String detail;
