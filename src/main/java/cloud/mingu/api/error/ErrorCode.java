@@ -17,6 +17,8 @@ public enum ErrorCode {
 	LOGIN_FAILED("아이디 또는 비밀번호가 맞지 않습니다."),
 	CSRF_INVALID("CSRF 토큰이 없거나 올바르지 않습니다."),
 	NOT_FOUND("찾을 수 없습니다."),
+	NOT_PUBLISHABLE("게시하려면 내용을 확인해 주세요."),
+	ORDER_MISMATCH("프로젝트 목록이 바뀌었습니다. 다시 불러와 주세요."),
 	TOO_MANY_REQUESTS("잠시 후 다시 시도해 주세요."),
 	INTERNAL_ERROR("서버에 문제가 생겼습니다.");
 

@@ -51,6 +51,39 @@ public class ProjectContent {
 
 	private Instant updatedAt;
 
+	private ProjectContent(Project project, ContentVersion version) {
+		this.project = project;
+		this.version = version;
+	}
+
+	public static ProjectContent emptyDraft(Project project) {
+		ProjectContent draft = new ProjectContent(project, ContentVersion.DRAFT);
+		draft.update("", "", "", null, List.of(), List.of());
+		return draft;
+	}
+
+	/** 이 편집본과 내용이 같은 공개본을 만든다. */
+	public ProjectContent toPublished() {
+		ProjectContent published = new ProjectContent(project, ContentVersion.PUBLISHED);
+		published.copyFrom(this);
+		return published;
+	}
+
+	public void copyFrom(ProjectContent other) {
+		update(other.name, other.progress, other.description, other.body, other.infoRows, other.cards);
+	}
+
+	public void update(String name, String progress, String description, String body, List<InfoRow> infoRows,
+			List<Card> cards) {
+		this.name = name;
+		this.progress = progress;
+		this.description = description;
+		this.body = body;
+		this.infoRows = infoRows;
+		this.cards = cards;
+		this.updatedAt = Instant.now();
+	}
+
 	public record InfoRow(String label, String value, String url) {
 	}
 
