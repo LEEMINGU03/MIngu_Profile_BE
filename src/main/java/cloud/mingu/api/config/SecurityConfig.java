@@ -1,0 +1,72 @@
+package cloud.mingu.api.config;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.servlet.HandlerExceptionResolver;
+
+import jakarta.servlet.DispatcherType;
+
+@Configuration
+public class SecurityConfig {
+
+	private static final String[] PUBLIC_GET = {
+			"/projects", "/notes", "/note-categories", "/profile", "/guestbook", "/actuator/health"
+	};
+
+	// 여기서 난 401과 403은 Controller에 닿지 않으므로 ApiExceptionHandler로 직접 넘긴다.
+	@Bean
+	SecurityFilterChain securityFilterChain(HttpSecurity http,
+			@Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) throws Exception {
+		return http
+			.cors(Customizer.withDefaults())
+			.authorizeHttpRequests(auth -> auth
+				.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+				.requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
+				.anyRequest().authenticated())
+			.exceptionHandling(handling -> handling
+				.authenticationEntryPoint((request, response, ex) ->
+					errors.resolveException(request, response, null, ex))
+				.accessDeniedHandler((request, response, ex) -> {
+					// CSRF 검사가 로그인 검사보다 먼저다. 로그인하지 않은 요청은 403이 아니라 401로 알린다.
+					// 3단계의 POST /admin/login은 예외로 두어 CSRF_INVALID를 보내야 한다.
+					boolean loggedIn = SecurityContextHolder.getContext().getAuthentication() != null;
+					errors.resolveException(request, response, null,
+						loggedIn ? ex : new InsufficientAuthenticationException("로그인하지 않은 요청", ex));
+				}))
+			// 401을 보낸 뒤 원래 주소로 돌려보내지 않으므로, 요청을 기억하려고 세션을 만들지 않게 한다.
+			.requestCache(AbstractHttpConfigurer::disable)
+			// 로그아웃 API는 3단계에서 만든다.
+			.logout(AbstractHttpConfigurer::disable)
+			.build();
+	}
+
+	@Bean
+	CorsConfigurationSource corsConfigurationSource(@Value("${app.cors.allowed-origins}") List<String> allowedOrigins) {
+		CorsConfiguration config = new CorsConfiguration();
+		config.setAllowedOrigins(allowedOrigins);
+		config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
+		config.setAllowedHeaders(List.of(HttpHeaders.CONTENT_TYPE, "X-CSRF-TOKEN"));
+		config.setExposedHeaders(List.of(HttpHeaders.RETRY_AFTER));
+		config.setAllowCredentials(true);
+
+		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+		source.registerCorsConfiguration("/**", config);
+		return source;
+	}
+
+}
