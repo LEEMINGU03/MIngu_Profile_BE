@@ -17,4 +17,11 @@ public interface ProjectContentRepository extends JpaRepository<ProjectContent, 
 			""")
 	List<ProjectContent> findAllPublished();
 
+	/** 관리자용. 편집본과 공개본을 모두 조회한다. */
+	@Query("select c from ProjectContent c join fetch c.project p order by p.sortOrder, p.id desc")
+	List<ProjectContent> findAllVersions();
+
+	/** 관리자용. 프로젝트 하나의 편집본과 공개본. */
+	List<ProjectContent> findByProjectId(Long projectId);
+
 }

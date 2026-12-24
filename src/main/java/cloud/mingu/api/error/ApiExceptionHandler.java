@@ -25,9 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
-	record FieldMessage(String field, String message) {
-	}
-
 	@ExceptionHandler(AuthenticationException.class)
 	ProblemDetail handleUnauthorized(HttpServletRequest request) {
 		return withInstance(ErrorCode.UNAUTHORIZED.toProblem(HttpStatus.UNAUTHORIZED), request);
@@ -74,8 +71,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 			problem.setProperty("errors", errors);
 			return problem;
 		}
-		ErrorCode code = ex instanceof ApiException api ? api.getCode() : ErrorCode.from(status);
-		return code.toProblem(status);
+		if (ex instanceof ApiException api) {
+			ProblemDetail problem = api.getCode().toProblem(status);
+			if (!api.getErrors().isEmpty()) {
+				problem.setProperty("errors", api.getErrors());
+			}
+			return problem;
+		}
+		return ErrorCode.from(status).toProblem(status);
 	}
 
 }

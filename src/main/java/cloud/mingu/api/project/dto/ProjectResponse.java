@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 import cloud.mingu.api.project.entity.ProjectContent;
 
-/** 공개 API의 프로젝트. DB와 이름이 다른 항목(progress → status, description → desc)을 여기서 바꾼다. */
+/** 공개 API와 관리자 API의 프로젝트. DB와 이름이 다른 항목(progress → status, description → desc)을 여기서 바꾼다. */
 public record ProjectResponse(String id, String name, String status, String desc, List<List<String>> rows, List<Card> cards,
 		@JsonInclude(JsonInclude.Include.NON_EMPTY) String body) {
 
