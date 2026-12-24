@@ -16,6 +16,7 @@ import org.springframework.util.StringUtils;
 
 import cloud.mingu.api.content.ContentEntry;
 import cloud.mingu.api.content.ContentVersion;
+import cloud.mingu.api.content.ImageUrl;
 import cloud.mingu.api.error.ApiException;
 import cloud.mingu.api.error.ErrorCode;
 import cloud.mingu.api.error.FieldMessage;
@@ -34,9 +35,6 @@ import lombok.RequiredArgsConstructor;
 public class ProjectAdminService {
 
 	private static final Pattern LINK = Pattern.compile("https?://\\S+");
-
-	// https 주소 또는 사이트 안의 경로. 콜론을 막아 javascript: 같은 형식을, //를 막아 다른 사이트의 주소를 거절한다.
-	private static final Pattern IMAGE = Pattern.compile("https://\\S+|(?!//)[^\\s:\\\\]+");
 
 	private final ProjectRepository projects;
 
@@ -121,8 +119,7 @@ public class ProjectAdminService {
 			}
 		}
 		for (int i = 0; i < draft.getCards().size(); i++) {
-			String imageUrl = draft.getCards().get(i).imageUrl();
-			if (StringUtils.hasLength(imageUrl) && !IMAGE.matcher(imageUrl).matches()) {
+			if (!ImageUrl.isPublishable(draft.getCards().get(i).imageUrl())) {
 				errors.add(new FieldMessage("cards[" + i + "].imageUrl",
 						"카드 " + (i + 1) + "번째 이미지는 https:// 주소나 projects/a.png 같은 경로여야 해요."));
 			}
